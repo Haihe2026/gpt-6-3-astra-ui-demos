@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three UI repair challenges · Teruns</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4ee;color:#1b2640;font:16px/1.5 system-ui}
+main{max-width:930px;padding:24px min(4vw,28px);margin:auto}
+header,nav,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header{font-size:13px;font-weight:700;color:#3d4778}
+h1{font-size:clamp(27px,5vw,44px);letter-spacing:-.04em;margin:16px 0;line-height:1.1}
+select,button{font:inherit;font-size:15px;font-weight:600;padding:10px;border:1px solid #c7cdd9;background:white;color:#202d50;border-radius:10px;max-width:100%;cursor:pointer}
+button[aria-pressed=true]{background:#263bb2;color:white}
+input{accent-color:#263bb2;max-width:100%}
+.group{display:flex;gap:4px;flex-wrap:wrap}
+#bench{background:#e3e6f7;margin:14px 0;padding:20px 12px;border-radius:16px}
+#panel{border:1px solid #d1d6e6;margin:auto;overflow:hidden;width:390px;max-width:100%;border-radius:16px;background:white;font:16px Arial;color:#192841}
+.brand{background:#14294d;color:white;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:14px;letter-spacing:.8px;padding:15px}
+.brand span{font-size:12px;letter-spacing:0;color:#cfdbf4}
+#screen{min-height:186px;padding:19px 15px}
+.row{display:flex;align-items:center;gap:16px}
+.row strong{white-space:nowrap;flex:1;font-size:20px}
+.row em{background:#1f52d5;color:#fff;border-radius:9px;flex:none;padding:12px 16px;font:600 14px Arial}
+.chart{margin:22px 0 4px;display:flex;height:70px;gap:6px;align-items:flex-end;border-bottom:1px solid #cbd6ea}
+.chart i{background:#9ebaff;flex:1;border-radius:4px 4px 0 0}
+.chart i:last-child{background:#2354d6}
+.legend{font:14px/1.4 Arial;color:#425771;margin-top:10px}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(3,132px)}
+.cards b{display:block;font-size:22px;margin-top:8px}.cards div{padding:16px 9px;border-radius:10px;background:#ebf0ff;color:#1f3b99;font-size:14px}
+.address{font:16px/1.45 monospace;padding:14px 8px;background:#ebf0ff;color:#1f3b99;border-radius:8px;margin:10px 0}
+.fixed .row strong{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fixed .cards{grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr))}
+.fixed .address{overflow-wrap:anywhere}
+#task{font:16px/1.55 system-ui;border-left:4px solid #364bcd;padding-left:14px;user-select:all}
+h2{font-size:18px;letter-spacing:-.02em}
+a{color:#2339aa;text-underline-offset:4px}
+footer{display:flex;flex-wrap:wrap;gap:14px;font-size:15px}
+</style>
+<main>
+<header><span>TERUNS　/　RESPONSIVE UI</span><select aria-label="Challenge" id="case"><option>01 · Clipped action</option><option>02 · Card overflow</option><option>03 · Unbroken link</option></select></header>
+<h1>Does it fit on a phone?</h1>
+<nav><div class="group"><button id="before" aria-pressed="true">Before</button><button id="after" aria-pressed="false">Fixed</button></div>
+<label>Width <input type="range" id="width" min="240" max="640" value="390" step="10"> <output id="size"></output></label></nav>
+<div id="bench"><div id="panel">
+<div class="brand">NORTHLINE <span>Report preview</span></div><div id="screen"></div>
+</div></div>
+<div class="bar"><strong id="result" role="status"></strong><button id="reset">Reset challenge</button></div>
+<h2>Prompt to try with GPT-6.3 Astra</h2>
+<p id="task"></p><p id="hint"></p>
+<footer><a href="https://teruns.com/before-after-studio?utm_source=github&amp;utm_medium=astra_ui&amp;utm_campaign=before-after-studio&amp;utm_content=before-after-studio">Compare two screenshots ↗</a><a href="https://teruns.com/screenshot-launch?utm_source=github&amp;utm_medium=astra_demo&amp;utm_campaign=screenshot_launch&amp;utm_content=screenshot-launch">Make an 8-second demo ↗</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const exercises=[
+ ['<div class="row"><strong>Organic visits by campaign channel</strong><em>Export CSV</em></div><div class="chart">'+[25,50,39,41,58,40,74,57,70,95].map(h=>'<i style="height:'+h+'%"></i>').join('')+'</div><div class="legend">Visits over the last 10 weeks</div>',
+ 'Inspect the flex row in my before screenshot. Keep Export CSV fully visible at 320, 390 and 640 pixels. Shorten only the visible title with an ellipsis, preserving its full text in the DOM. Provide a minimal CSS patch and a width-by-width verification plan.',
+ 'The title needs room to shrink inside the flex layout. Inspect the .fixed .row strong rule.'],
+ ['<div class="cards"><div>Visits<b>1,820</b></div><div>Signups<b>176</b></div><div>Exports<b>92</b></div></div><div class="legend">Weekly activity · sample figures</div>',
+ 'Make these metric cards reflow without horizontal scrolling or reducing the type size. Use CSS Grid without framework code. Explain what happens to the last card at narrow widths and how you would test it.',
+ 'Switch the rigid columns to auto-fit. Test the narrowest and widest settings.'],
+ ['<b>Share a report</b><div class="address">https://reports.example/exports/annualCampaignBreakdownForEveryRegion</div><div class="legend">Sample address for layout testing</div>',
+ 'The long URL overflows the report card. Preserve every character for copying. Do not insert spaces or hide the overflow. Show a CSS-only fix, then check that the address wraps at 320 pixels.',
+ 'Look at the overflow-wrap property. Drag the width control and check for missing letters.']
+];
+function measure(){
+ const p=$('panel'),s=$('screen'),diff=Math.max(0,s.scrollWidth-s.clientWidth);
+ $('size').textContent=p.offsetWidth+' px';
+ $('result').textContent=diff?diff+' px overflow':'Content fits';
+}
+function set(fixed){
+ $('screen').classList.toggle('fixed',fixed);
+ $('before').setAttribute('aria-pressed',String(!fixed));$('after').setAttribute('aria-pressed',String(fixed));
+ $('hint').hidden=!fixed;measure()
+}
+function reset(){
+ const [html,task,hint]=exercises[$('case').selectedIndex];
+ $('screen').innerHTML=html;$('task').textContent=task;$('hint').textContent=hint;
+ $('width').value='390';$('panel').style.width='390px';set(false)
+}
+$('width').oninput=e=>{$('panel').style.width=e.target.value+'px';measure()};
+$('case').onchange=reset;$('reset').onclick=reset;
+$('before').onclick=()=>set(false);$('after').onclick=()=>set(true);
+window.addEventListener('resize',measure);reset();
+</script></html>
